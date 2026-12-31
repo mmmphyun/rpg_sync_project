@@ -24,6 +24,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/images/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/images/architecture-light.svg">
     <img alt="시스템 아키텍처 다이어그램" src="public/images/architecture-light.svg" width="100%">
   </picture>
 </p>
