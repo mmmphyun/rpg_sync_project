@@ -49,7 +49,7 @@
       <td width="50%" align="center"><img src="public/images/screenshots/02-onboarding-guide.png" alt="신규 유저 온보딩 가이드 화면" width="100%"></td>
     </tr>
     <tr>
-      <td width="50%" valign="top"><code>GET /api/v1/dashboard/main</code> 통합 Redis 캐시(<code>cache:main_page:all</code>) 및 <code>asyncio.gather</code> 병렬 DB 조회를 적용했습니다. <code>mcstatus</code> 비동기 상태 핑에 60초(오프라인 120초) 인메모리 캐시를 두어 외부 I/O 부하를 보호합니다.</td>
+      <td width="50%" valign="top"><code>GET /api/v1/dashboard/main</code> 통합 Redis 캐시(<code>cache:main_page:all</code>) 및 <code>asyncio.gather</code> 병렬 DB 조회와 <code>mcstatus</code> 60초(오프라인 120초) 인메모리 캐시를 적용했습니다. <code>renderSkeletons()</code> 스켈레톤 UI, API 실패 시 <code>retryDashboardLoad</code> 에러·재시도 UI, 외부 <code>Swiper</code> 미로드 정적 폴백(<code>.swiper-fallback-active</code>)으로 200ms 원격 지연 환경의 체감 UX를 보완했습니다.</td>
       <td width="50%" valign="top">5분 만료 1회용 매직링크를 DB 트랜잭션 내에서 <code>SELECT</code> 후 <code>DELETE</code> 폐기하고, 7일 만료 <code>HttpOnly</code>/<code>Secure</code>/<code>SameSite=Strict</code> JWT 쿠키를 발급합니다. 6탭 열람·수칙 동의·서약 후 DB 선영속화와 Redis Pub/Sub 역할 부여로 온보딩을 <strong>30분 이상 -&gt; 5분 이내 (83.3% 절감)</strong>로 단축했습니다.</td>
     </tr>
     <tr>
@@ -61,8 +61,8 @@
       <td width="50%" align="center"><img src="public/images/screenshots/04-notice-board.png" alt="공지사항 타임라인 게시판 화면" width="100%"></td>
     </tr>
     <tr>
-      <td width="50%" valign="top">Redis Fast Path(<code>405.66ms -&gt; 243.41ms -&gt; 16.18ms</code>, 96.0% 단축, <code>2.47 -&gt; 61.78 RPS</code>)와 Jinja2 JSON 주입(<code>jobs_data | tojson</code>) 및 가변 필드 <code>escapeHTML</code> 처리를 결합했습니다. Pure ASGI <code>SecurityMiddleware</code>가 도메인 경계 CSRF를 <code>HTTP 403</code>으로 사전 차단하고 SlowAPI 레이트 리미팅을 수행합니다.</td>
-      <td width="50%" valign="top">Discord 공지 채널 단방향 동기화 마크다운 본문을 <code>marked.js</code>와 <code>DOMPurify</code> 3.0.9로 동적 DOM XSS 살균 처리 후 렌더링합니다(<code>board.html</code>, <code>tips.html</code> 공통 적용). 페이지·태그별 Redis 24시간 캐시와 변경 시 핵심 3개 키(<code>main_page</code>, 1페이지 기본 목록) 무효화로 조회 지연을 낮췄습니다.</td>
+      <td width="50%" valign="top">Redis Fast Path(<code>405.66ms -&gt; 243.41ms -&gt; 16.18ms</code>, 96.0% 단축, <code>2.47 -&gt; 61.78 RPS</code>), Jinja2 JSON 주입(<code>jobs_data | tojson</code>) 및 가변 필드 <code>escapeHTML</code>, Pure ASGI <code>SecurityMiddleware</code> CSRF <code>HTTP 403</code> 사전 차단을 결합했습니다. 슬라이드오버 열림 시 리뷰 API 선제 프리패칭(<code>currentJobReviewsPromise</code>)과 <code>POST</code> 200 OK 확정 후 목록 로컬 DOM 갱신(평균 평점은 비동기 재조회)을 수행합니다.</td>
+      <td width="50%" valign="top">Discord 공지 단방향 동기화 마크다운 본문을 <code>marked.js</code>와 <code>DOMPurify</code> 3.0.9로 XSS 살균 처리합니다(<code>board.html</code>, <code>tips.html</code> 공통). 페이지·태그별 Redis 24시간 캐시와 변경 시 핵심 3개 키(<code>main_page</code>, 1페이지 기본 목록) 무효화를 적용하고, 관리자 수정·삭제 <code>200 OK</code> 확정 후 <code>GET</code> 재조회 없이 로컬 DOM을 직접 갱신합니다(<code>board.js</code>).</td>
     </tr>
   </tbody>
 </table>
